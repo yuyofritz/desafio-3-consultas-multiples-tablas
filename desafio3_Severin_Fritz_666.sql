@@ -126,14 +126,14 @@ LIMIT 1;
 
 -- ============================================================
 -- REQUERIMIENTO 6
--- Fecha del último post de cada usuario (usando MAX)
--- ============================================================
-SELECT 
+-- Fecha del último post de cada usuario
+
+SELECT
     u.id,
     u.email,
     MAX(p.fecha_creacion) AS fecha_ultimo_post
 FROM usuarios u
-INNER JOIN posts p ON u.id = p.usuario_id
+LEFT JOIN posts p ON u.id = p.usuario_id
 GROUP BY u.id, u.email
 ORDER BY u.id;
 
@@ -166,19 +166,21 @@ INNER JOIN usuarios u ON c.usuario_id = u.id
 ORDER BY p.id, c.id;
 
 -- ============================================================
+
 -- REQUERIMIENTO 9
 -- Contenido del último comentario de cada usuario
--- ============================================================
-SELECT 
+
+SELECT
     u.email,
     c.contenido AS ultimo_comentario
 FROM usuarios u
-INNER JOIN comentarios c ON u.id = c.usuario_id
-WHERE c.fecha_creacion = (
-    SELECT MAX(c2.fecha_creacion)
-    FROM comentarios c2
-    WHERE c2.usuario_id = u.id
-)
+INNER JOIN LATERAL (
+    SELECT contenido
+    FROM comentarios
+    WHERE usuario_id = u.id
+    ORDER BY fecha_creacion DESC, id DESC
+    LIMIT 1
+) c ON TRUE
 ORDER BY u.id;
 
 -- ============================================================
